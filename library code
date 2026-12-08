@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Catalog Operations Triage Console</title>
+  <style>
+    :root {
+      --bg-orange: #e0531b;
+      --panel-dark: #111318;
+      --card-dark: #1b1e24;
+      --text-white: #ffffff;
+      --text-gray: #9ca3af;
+      --accent-cyan: #06b6d4; /* cyan/teal */
+      --accent-cyan-hover: #0891b2;
+      --border-color: #2a2e35;
+      --accent-teal: #06b6d4;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-orange);
+      color: var(--text-white);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    /* Top Header Bar */
+    .header-bar {
+      background-color: var(--panel-dark);
+      border-radius: 12px;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border-color);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .icon-shield {
+      background: rgba(6, 182, 212, 0.1);
+      border: 2px solid var(--accent-teal);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-teal);
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--text-white);
+    }
+    .title-group p {
+      margin: 3px 0 0 0;
+      font-size: 12px;
+      color: var(--text-gray);
+      font-weight: 600;
+    }
+    .header-right-badge {
+      background: linear-gradient(135deg, #06b6d4, #0891b2);
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    /* Main Layout Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+    }
+    /* Left Intake Panel */
+    .intake-panel {
+      background-color: var(--panel-dark);
+      border-radius: 12px;
+      padding: 25px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .intake-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 12px;
+      margin: 0;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-gray);
+      letter-spacing: 0.5px;
+    }
+    select {
+      background-color: var(--card-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      color: var(--text-white);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg fill='%239ca3af' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+    select:focus {
+      outline: none;
+      border-color: var(--accent-teal);
+    }
+    select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .execute-btn {
+      background-color: var(--accent-teal);
+      color: var(--panel-dark);
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s;
+      margin-top: 10px;
+    }
+    .execute-btn:hover {
+      background-color: #22d3ee;
+    }
+    /* Right Output Panels */
+    .output-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .output-card {
+      background-color: var(--panel-dark);
+      border-radius: 12px;
+      padding: 25px;
+      border: 1px solid var(--border-color);
+    }
+    .outcome-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .outcome-badge {
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid var(--accent-teal);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-teal);
+    }
+    .outcome-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-gray);
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .outcome-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-white);
+      margin: 0 0 5px 0;
+    }
+    .outcome-source {
+      font-size: 13px;
+      color: var(--accent-teal);
+      font-weight: 600;
+    }
+    .alert-banner {
+      background-color: rgba(239, 68, 68, 0.05);
+      border-left: 4px solid #ef4444;
+      border-radius: 4px;
+      padding: 12px 20px;
+      margin-top: 15px;
+      font-size: 13px;
+      color: #fca5a5;
+      font-weight: 600;
+    }
+    .checklist-container {
+      margin-top: 20px;
+    }
+    .checklist-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-gray);
+      margin-bottom: 15px;
+    }
+    .checklist-item {
+      background-color: var(--card-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 15px 20px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .checklist-number {
+      background: rgba(6, 182, 212, 0.1);
+      color: var(--accent-teal);
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .checklist-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+    /* Stamp Card */
+    .stamp-card {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .stamp-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stamp-row label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-gray);
+      letter-spacing: 0.5px;
+    }
+    .stamp-box {
+      background-color: var(--card-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+    .stamp-text {
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .copy-btn {
+      background-color: rgba(6, 182, 212, 0.1);
+      color: var(--accent-teal);
+      border: 1px solid var(--accent-teal);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover {
+      background-color: var(--accent-teal);
+      color: var(--panel-dark);
+    }
+    /* Bottom Metadata Row */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    .bottom-card {
+      background-color: var(--panel-dark);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      text-align: center;
+    }
+    .bottom-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-gray);
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+    .bottom-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+    /* Splash Screen default state */
+    .splash-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 350px;
+      color: var(--text-gray);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <!-- Header -->
+    <div class="header-bar">
+      <div class="header-left">
+        <div class="icon-shield">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="title-group">
+          <h1>TRIAGE RESOLUTION ENGINE</h1>
+          <p>Multi-Channel Catalog Triage & Data Operations (Phase 2)</p>
+        </div>
+      </div>
+      <div class="header-right-badge">
+        SLA MONITOR ACTIVE
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="dashboard-grid">
+      <!-- Left Panel -->
+      <div class="intake-panel">
+        <h3 class="intake-title">+ TRIAGE INPUT DATA</h3>
+
+        <div class="form-group">
+          <label>SELECT CHANNEL / SYSTEM</label>
+          <select id="channelSelect" onchange="updateIssues()">
+            <option value="">-- Select Channel --</option>
+            <option value="#dtc-issues-catalog">#dtc-issues-catalog</option>
+            <option value="#dtc-issues-website">#dtc-issues-website</option>
+            <option value="#supplier-tech-support">#supplier-tech-support</option>
+            <option value="#dtc-issues-promo">#dtc-issues-promo</option>
+            <option value="Data Operations / TireXD">Data Operations / TireXD</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>SELECT ACTIVE ISSUE / SYMPTOM</label>
+          <select id="issueSelect" disabled>
+            <option value="">-- Select Channel First --</option>
+          </select>
+        </div>
+
+        <button class="execute-btn" onclick="renderPlaybook()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          EXECUTE PLAYBOOK
+        </button>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="output-section">
+        <!-- Default Splash State -->
+        <div id="splash" class="output-card splash-view">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 15px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <p style="font-weight: 600;">Select triage inputs on the left and click "EXECUTE PLAYBOOK" to load dashboard statistics.</p>
+        </div>
+
+        <!-- Main Triage Outcome Card -->
+        <div id="playbookCard" class="output-card" style="display: none;">
+          <div class="outcome-header">
+            <span id="priorityBadge" class="outcome-badge"></span>
+            <span style="font-size: 11px; font-weight: 700; color: #06b6d4;">AUTO RESOLUTION SYNCED</span>
+          </div>
+
+          <div class="outcome-title">PREDICTED OUTCOME / ACTION</div>
+          <h2 id="outcomeTitle" class="outcome-value"></h2>
+          <div class="outcome-source">SOP Target: <span id="sourceText" style="color: white;"></span></div>
+
+          <div class="alert-banner">
+            ⚠️ ACTION REQUIRED: Verify all steps carefully in Backoffice or Admin55 before replying to threads.
+          </div>
+
+          <!-- Checklist -->
+          <div class="checklist-container">
+            <div class="checklist-title">📋 REQUIRED ACTIONS CHECKLIST</div>
+            <div id="checklistText"></div>
+          </div>
+
+          <!-- Copy Stamps -->
+          <div class="stamp-card" style="margin-top: 25px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+            <div class="stamp-row">
+              <label>PRIMARY COPY-PASTE SLACK STAMP</label>
+              <div class="stamp-box">
+                <span id="stampText" class="stamp-text"></span>
+                <button class="copy-btn" onclick="copyText('stampText', this)">Copy Stamp</button>
+              </div>
+            </div>
+
+            <div id="altStampWrapper" class="stamp-row">
+              <label>ALTERNATIVE COPY-PASTE SLACK STAMP</label>
+              <div class="stamp-box">
+                <span id="altStampText" class="stamp-text" style="color: #10b981;"></span>
+                <button class="copy-btn" onclick="copyText('altStampText', this)">Copy Stamp</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Cards -->
+        <div class="bottom-row">
+          <div class="bottom-card">
+            <div class="bottom-label">SLA TARGET STATUS</div>
+            <div id="bottomSla" class="bottom-value">N/A</div>
+          </div>
+          <div class="bottom-card">
+            <div class="bottom-label">CORE ESCALATION CONTACT</div>
+            <div id="bottomContact" class="bottom-value" style="color: #06b6d4;">Rick Cornillie</div>
+          </div>
+          <div class="bottom-card">
+            <div class="bottom-label">LOG DATABASE STATUS</div>
+            <div class="bottom-value" style="color: #e0531b;">STANDBY</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const data = {
+      "#supplier-tech-support": [
+        {
+          "title": "Supplier API 500 / 207 Error",
+          "priority": "P1 (30-60 min SLA)",
+          "badgeClass": "badge-p1",
+          "tools": "Admin55, Supplier API Portal",
+          "source": "Supplier Tech Support SOP",
+          "steps": [
+            "Open order routing error logs in Admin55.",
+            "Identify failing distributor API (e.g. DK Tire, Hesselbein, ATD DC).",
+            "If vendor API is completely down, route order to secondary fallback warehouse.",
+            "Tag Supplier Tech Lead with affected Order ID."
+          ],
+          "stamp": "supplier automation failed with 500/207; order routed for manual PO transmission",
+          "altStamp": ""
+        },
+        {
+          "title": "ATD Store Mapping Error",
+          "priority": "P2 (1-4 hr SLA)",
+          "badgeClass": "badge-p2",
+          "tools": "Admin55 (Store Maps)",
+          "source": "Supplier Tech Support SOP",
+          "steps": [
+            "Open store-to-warehouse mapping table under Admin55 settings.",
+            "Re-assign order to an authorized, mapped servicing distribution center.",
+            "Force re-sourcing run in Admin55 to clear block."
+          ],
+          "stamp": "store mapping realignment applied; order re-sourced successfully",
+          "altStamp": ""
+        },
+        {
+          "title": "Dealer Tire Obsolete SKU",
+          "priority": "P2 (1-4 hr SLA)",
+          "badgeClass": "badge-p2",
+          "tools": "Backoffice, Steer Tool",
+          "source": "Supplier Tech Support SOP",
+          "steps": [
+            "Verify product status under Dealer Tire branch stocking codes.",
+            "Select active replacement SKU from cross-reference table.",
+            "If no active replacement exists: cancel line and notify support."
+          ],
+          "stamp": "obsolete SKU flagged by supplier; replacement cross-reference initiated",
+          "altStamp": ""
+        },
+        {
+          "title": "Simple 360 Portal Access Outage",
+          "priority": "P1 (30-60 min SLA)",
+          "badgeClass": "badge-p1",
+          "tools": "Akamai, IT Helpdesk Portal",
+          "source": "Supplier Tech Support SOP",
+          "steps": [
+            "Obtain supplier IP address and Akamai reference ID.",
+            "Coordinate with IT/Security to whitelist supplier IP in Akamai firewall.",
+            "Instruct supplier to clear browser cache and retry portal access."
+          ],
+          "stamp": "supplier portal access issue logged; firewall clearance in progress",
+          "altStamp": ""
+        }
+      ],
+      "#dtc-issues-catalog": [
+        {
+          "title": "Vendor Part Number Mismatch",
+          "priority": "P1 (30-60 min SLA)",
+          "badgeClass": "badge-p1",
+          "tools": "Backoffice, Admin55 (MyProducts)",
+          "source": "Catalog Issues Channel Triage & Operational Resolution Engine",
+          "steps": [
+            "Open order in Backoffice: compare ordered tire specifications (SimpleTire MPN + description) against distributor's submitted line.",
+            "IF TRUE Catalog Mapping Error: Correct vendor part cross-reference in Admin55 (MyProducts) to point to correct internal product_id.",
+            "IF Proprietary Supplier SKU (Specs Match): Confirm description match. No database update is needed.",
+            "Verify replacement warehouse has confirmed physical stock (stock_qty >= order_qty) to avoid repeat failures."
+          ],
+          "stamp": "mismatch rectified and confirmed in stock",
+          "altStamp": "Suppliers have proprietary part numbers, but specifications match. Good for replacement."
+        },
+        {
+          "title": "Out of Stock (OOS) / Warehouse Zeroing",
+          "priority": "P1 (30-60 min SLA)",
+          "badgeClass": "badge-p1",
+          "tools": "Admin55 (mdwp, MyProducts), Steer Tool",
+          "source": "Catalog Issues Channel Triage & Operational Resolution Engine",
+          "steps": [
+            "Audit alternate warehouses in Steer Sales Tool for margin-safe replacements.",
+            "IF Nationwide OOS (zero stock everywhere): Set master SKU status to 'OOS' in Admin55 to unpublish from website.",
+            "IF Regional OOS (only a specific warehouse empty): Isolate and zero out or suspend that specific mdwp line inside Admin55."
+          ],
+          "stamp": "<@User> marked OOS on site",
+          "altStamp": "<@User> suspended [Warehouse Name] inventory for this SKU."
+        },
+        {
+          "title": "High-Loss Order / Margin Mitigation",
+          "priority": "P2 (1-4 hr SLA)",
+          "badgeClass": "badge-p2",
+          "tools": "Admin55, Pricing Tools, Marketplace Portals",
+          "source": "Catalog Issues Channel Triage & Operational Resolution Engine",
+          "steps": [
+            "Review order in Admin55 to check if loss is driven by excessive regional shipping freight or an erroneous retail price floor.",
+            "IF Regional/Warehouse Issue: Suspend the high-cost warehouse from regional fulfillment.",
+            "IF Systemic Pricing Floor Error: Apply manual price floor override in Admin55 (Pricing Tool).",
+            "IF Marketplace Pricing Glitch (e.g. Walmart/Amazon): Coordinate with Lillian Gonzalez to suppress marketplace inventory feed."
+          ],
+          "stamp": "<@User> pricing floor issue identified. Temporarily bypassed; escalated to Pricing Lead.",
+          "altStamp": ""
+        },
+        {
+          "title": "Attribute, Spec & Sidewall Verification",
+          "priority": "P2 (1-4 hr SLA)",
+          "badgeClass": "badge-p2",
+          "tools": "Manufacturer Spec Sheets, Steer Tool, Admin55, Jira (CORE)",
+          "source": "Catalog Issues Channel Triage & Operational Resolution Engine",
+          "steps": [
+            "Always reference the manufacturer's official spec sheet or B2B technical portal (never rely on 3rd-party retail listings).",
+            "Verify critical attributes: severe snow (3PMSF), studdable/non-studdable, run-flat technology, and sidewall lettering (RWL vs BW).",
+            "If website imagery or description is incomplete: log a Jira ticket under project CORE (e.g. 'Add blackwall images to Line ID X').",
+            "Inform CS using standard stamp."
+          ],
+          "stamp": "spec confirmed via manufacturer; updated in catalog",
+          "altStamp": ""
+        }
+      ],
+      "#dtc-issues-website": [
+        {
+          "title": "Price Jumping at Checkout",
+          "priority": "P1 (Urgent)",
+          "badgeClass": "badge-p1",
+          "tools": "Website Cart, Admin55, Backoffice",
+          "source": "Slack Workspace Audit & Operational Escalations",
+          "steps": [
+            "Compare Admin55 catalog price with live checkout cart subtotal.",
+            "Check if promotional coupon or bundle discounts are stripping out.",
+            "Report cart session ID in #dtc-issues-website for cart service hotfix."
+          ],
+          "stamp": "pricing discrepancy identified at checkout; escalated to web-support team",
+          "altStamp": ""
+        },
+        {
+          "title": "Environmental Fee / NY Recycling Fee Missing",
+          "priority": "P2 (High)",
+          "badgeClass": "badge-p2",
+          "tools": "Backoffice, Dealer Tire (DT) Sync",
+          "source": "Slack Workspace Audit & OPPS-2867",
+          "steps": [
+            "Check customer delivery state in cart.",
+            "Verify if order is a split fitment.",
+            "Verify if Dealer Tire (DT) has rolled out recycling taxes nationwide or locally.",
+            "Escalate cart session to Product Team / James Mullen."
+          ],
+          "stamp": "checkout tax mapping error identified; escalated for hotfix",
+          "altStamp": ""
+        }
+      ],
+      "Data Operations / TireXD": [
+        {
+          "title": "Outliers Grid Audit Workflow (Upgraded SOP)",
+          "priority": "Daily Queue",
+          "badgeClass": "badge-cleanup",
+          "tools": "Legacy -> My Distributors -> Outliers Grid",
+          "source": "MODULE 1: Outliers Grid Audit Workflow",
+          "steps": [
+            "BASELINE SETTINGS: Navigate to Outliers Grid. Set Minimum Quantity to 4 or 8. Sort by Web Price.",
+            "5-POINT SPEC MATCH: Verify Part Number (except Dealer Tire & Community Tire), Brand Name, Model Line, Load Index, UTQG & Dimensions.",
+            "PRICE BOUNDS: Cost <= Web Price <= 2 * Cost. (Web Price = $0 is acceptable).",
+            "ACTION TRIGGERS: Click 'VALIDATE' if 5 specs match and price is valid. Click 'SUSPEND' if Attribute Mismatch (Reason: Product Description/Spec Mismatch) or Price Breach (Reason: Extremely Low/High Price).",
+            "IGNORE TRIPPERS: Click 'IGNORE' if item is non-tire inventory (Reason: Blemish/Not a tire).",
+            "DISTRIBUTOR EXCEPTION: For Dealer Tire & Community Tire, do not suspend solely for part number mismatch if other 4 specs match. Proceed to Price Validation."
+          ],
+          "stamp": "Outlier validated/ignored in grid.",
+          "altStamp": "Outlier suspended"
+        },
+        {
+          "title": "TireXD Ingestion & Buckets Resolution",
+          "priority": "Daily Queue",
+          "badgeClass": "badge-cleanup",
+          "tools": "TireXD, DBT Models, Bulk Ingestion Tool",
+          "source": "MODULE 2: TireXD Ingestion & Buckets Resolution Workflow",
+          "steps": [
+            "PIPELINE INGESTION: Supplier spec sheets enter via Automated DBT Models or Manual verification.",
+            "QUEUES DEFINITIONS: Mismatches (conflicting attributes), Suspends (missing specs or price breaches), Ignores (non-tire/non-orderable).",
+            "SUB-BUCKET ACTIONS: Brand & Line (cross-verify suggested matches), Brand Only (search part numbers), Unknown (exhaustive manual research from scratch).",
+            "MANUAL MATCH METHODS: Query by Product Line name, search by Supplier Part Number, or check Overview Description string for size/load indicators.",
+            "HARD MATCH RULE: Hard Match = (100% 5-point alignment) + (Web Price > $0) + (Cost <= Web Price <= 2 * Cost). Commit to live catalog once met."
+          ],
+          "stamp": "Mismatch resolved and marked COMPLETED.",
+          "altStamp": "Item suspended/ignored in TireXD queue."
+        },
+        {
+          "title": "SKU Page De-duping",
+          "priority": "Scheduled Cleanup",
+          "badgeClass": "badge-cleanup",
+          "tools": "Admin50 MyProducts, TireXD",
+          "source": "Clean Up Procedures",
+          "steps": [
+            "Navigate to SKU page: https://admin50.simpletire.com/MyProducts/edit/[ID]",
+            "Check if identical duplicate SKU-pages exist. Consolidate info to the page with best UPC, manufacturers part numbers, and correct sidewall specs.",
+            "In My Distributors -> Products page, under the part number, check boxes to move and click 'Suspend and Rematch'.",
+            "Type in the Product ID / Part number destination, click Done, and select 'Hard Match' when prompted.",
+            "If no part number exists, create a product line or choose 'Unmatch and Suspend' or 'Unmatch and Ignore' to move to TireXD.",
+            "Update the incorrect, bad product to Manual Price mode MAP and Manual Price $0."
+          ],
+          "stamp": "Duplicate SKU de-duped and merged; bad SKU set to Manual Price $0.",
+          "altStamp": ""
+        },
+        {
+          "title": "Product Line De-duping",
+          "priority": "Scheduled Cleanup",
+          "badgeClass": "badge-cleanup",
+          "tools": "My Products -> Product Lines",
+          "source": "Clean Up Procedures",
+          "steps": [
+            "Go to My Products -> Product Lines -> Enter Product Line name.",
+            "If a product line is shown multiple times, choose the one with the most #Products, #Price, #Images, #Features, and Description.",
+            "Move items over on My Distributors level utilizing 'Suspend and Rematch' option.",
+            "Once every part number is moved, and bad line shows '0' products, click the red icon next to the pencil to delete the bad product line."
+          ],
+          "stamp": "Duplicate product lines merged and obsolete lines deleted.",
+          "altStamp": ""
+        }
+      ],
+      "#dtc-issues-promo": [
+        {
+          "title": "Promo Code Blank on Quotes",
+          "priority": "P2 (High)",
+          "badgeClass": "badge-p2",
+          "tools": "Promo Tool, Steer Sales Tool",
+          "source": "DTC Promo SOP",
+          "steps": [
+            "Check promotion start/end date and criteria rules.",
+            "Verify if SKU or supplier is excluded from coupon codes.",
+            "Escalate quote ID to Promotions department."
+          ],
+          "stamp": "quote discount error verified; escalated to promotions team",
+          "altStamp": ""
+        }
+      ]
+    };
+
+    function updateIssues() {
+      const channel = document.getElementById("channelSelect").value;
+      const issueSelect = document.getElementById("issueSelect");
+      issueSelect.innerHTML = '<option value="">-- Choose Issue --</option>';
+
+      if (channel && data[channel]) {
+        issueSelect.disabled = false;
+        data[channel].forEach((item, index) => {
+          const opt = document.createElement("option");
+          opt.value = index;
+          opt.textContent = item.title;
+          issueSelect.appendChild(opt);
+        });
+      } else {
+        issueSelect.disabled = true;
+      }
+    }
+
+    function renderPlaybook() {
+      const channel = document.getElementById("channelSelect").value;
+      const issueIdx = document.getElementById("issueSelect").value;
+
+      if (channel === "" || issueIdx === "") {
+        alert("Please select both a channel and an active issue first!");
+        return;
+      }
+
+      const issue = data[channel][issueIdx];
+
+      // Hide splash, show cards
+      document.getElementById("splash").style.display = "none";
+      document.getElementById("playbookCard").style.display = "block";
+
+      // Set Badge
+      const badge = document.getElementById("priorityBadge");
+      badge.textContent = issue.priority;
+
+      // Set values
+      document.getElementById("outcomeTitle").textContent = issue.title;
+      document.getElementById("sourceText").textContent = issue.source;
+
+      // Generate checklist steps in styled items
+      const listContainer = document.getElementById("checklistText");
+      listContainer.innerHTML = "";
+      issue.steps.forEach((step, idx) => {
+        const div = document.createElement("div");
+        div.className = "checklist-item";
+        div.innerHTML = `
+          <div class="checklist-number">${idx + 1}</div>
+          <div class="checklist-text">${step}</div>
+        `;
+        listContainer.appendChild(div);
+      });
+
+      document.getElementById("stampText").textContent = issue.stamp;
+
+      const altWrapper = document.getElementById("altStampWrapper");
+      if (issue.altStamp && issue.altStamp !== "N/A" && issue.altStamp !== "") {
+        document.getElementById("altStampText").textContent = issue.altStamp;
+        altWrapper.style.display = "block";
+      } else {
+        altWrapper.style.display = "none";
+      }
+
+      // Bottom Metadata
+      document.getElementById("bottomSla").textContent = issue.priority.split(" ")[0];
+
+      // Adjust escalation contacts based on category
+      let contact = "Rick Cornillie";
+      if (issue.title.toLowerCase().includes("pricing") || issue.title.toLowerCase().includes("margin")) {
+        contact = "Lillian G.";
+      } else if (channel.includes("website")) {
+        contact = "James Mullen";
+      }
+      document.getElementById("bottomContact").textContent = contact;
+    }
+
+    function copyText(id, btn) {
+      const text = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalText = btn.textContent;
+        btn.textContent = "Copied!";
+        btn.style.backgroundColor = "#06b6d4";
+        btn.style.color = "#111318";
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.backgroundColor = "";
+          btn.style.color = "";
+        }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
+
